@@ -16,7 +16,6 @@ const emit = defineEmits(['update:modelValue']);
 const TABLE_SQL = `CREATE TABLE iot_device_message_sink (
     id VARCHAR(64) NOT NULL COMMENT '消息ID',
     device_id BIGINT NOT NULL COMMENT '设备编号',
-    tenant_id BIGINT NOT NULL DEFAULT 0 COMMENT '租户编号',
     method VARCHAR(128) COMMENT '请求方法',
     report_time DATETIME COMMENT '上报时间',
     data TEXT COMMENT '完整消息JSON',

@@ -27,10 +27,6 @@
     "search": "搜索",
     "more": "更多"
   },
-  "tenant": {
-    "placeholder": "请选择租户",
-    "success": "切换租户成功"
-  },
   "common": {
     "inputText": "请输入",
     "selectText": "请选择",

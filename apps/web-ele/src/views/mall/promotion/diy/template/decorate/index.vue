@@ -8,7 +8,6 @@ import { useRoute } from 'vue-router';
 
 import { useTabs } from '@vben/hooks';
 import { IconifyIcon } from '@vben/icons';
-import { useAccessStore } from '@vben/stores';
 import { isEmpty } from '@vben/utils';
 
 import {
@@ -66,8 +65,7 @@ async function getPageDetail(id: any) {
 
     // 拼接手机预览链接
     const domain = import.meta.env.VITE_MALL_H5_DOMAIN;
-    const accessStore = useAccessStore();
-    previewUrl.value = `${domain}?templateId=${formData.value.id}&tenantId=${accessStore.tenantId}`;
+    previewUrl.value = `${domain}?templateId=${formData.value.id}`;
   } finally {
     loadingInstance.close();
   }

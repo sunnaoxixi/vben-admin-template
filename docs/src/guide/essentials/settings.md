@@ -194,7 +194,7 @@ export const overridesPreferences = defineOverridesPreferences({
 
 ### 扩展项目级偏好
 
-除了覆盖框架内置偏好外，还可以为每个应用追加一组“业务偏好”。配置后，偏好设置抽屉会新增一个独立标签页，并且这组数据会跟随当前应用的 `namespace` 一起存储，适合放租户模式、业务标题、默认分页条数等项目字段。
+除了覆盖框架内置偏好外，还可以为每个应用追加一组“业务偏好”。配置后，偏好设置抽屉会新增一个独立标签页，并且这组数据会跟随当前应用的 `namespace` 一起存储，适合放业务标题、默认分页条数等项目字段。
 
 #### 1. 在应用的 `src/preferences.ts` 中定义扩展
 
@@ -208,7 +208,6 @@ interface ProjectPreferencesExtension {
   defaultTableSize: number;
   enableFormFullscreen: boolean;
   reportTitle: string;
-  tenantMode: 'multi' | 'single';
 }
 
 export const overridesPreferences = defineOverridesPreferences({
@@ -228,22 +227,6 @@ export const preferencesExtension =
         key: 'enableFormFullscreen',
         label: 'preferences.antd.fields.enableFormFullscreen.label',
         tip: 'preferences.antd.fields.enableFormFullscreen.tip',
-      },
-      {
-        component: 'select',
-        defaultValue: 'single',
-        key: 'tenantMode',
-        label: 'preferences.antd.fields.tenantMode.label',
-        options: [
-          {
-            label: 'preferences.antd.fields.tenantMode.options.single.label',
-            value: 'single',
-          },
-          {
-            label: 'preferences.antd.fields.tenantMode.options.multi.label',
-            value: 'multi',
-          },
-        ],
       },
       {
         component: 'number',
@@ -300,7 +283,6 @@ interface ProjectPreferencesExtension {
   defaultTableSize: number;
   enableFormFullscreen: boolean;
   reportTitle: string;
-  tenantMode: 'multi' | 'single';
 }
 
 const projectPreferences = getCustomPreferences<ProjectPreferencesExtension>();
@@ -309,7 +291,6 @@ const { customPreferences, preferencesExtension } = usePreferences();
 
 updateCustomPreferences<ProjectPreferencesExtension>({
   defaultTableSize: 50,
-  tenantMode: 'multi',
 });
 ```
 

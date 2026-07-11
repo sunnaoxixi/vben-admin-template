@@ -268,12 +268,12 @@ describe('preferences', () => {
         },
         {
           component: 'select',
-          defaultValue: 'single',
-          key: 'tenantMode',
-          label: '租户模式',
+          defaultValue: 'personal',
+          key: 'workspaceMode',
+          label: '工作区模式',
           options: [
-            { label: '单租户', value: 'single' },
-            { label: '多租户', value: 'multi' },
+            { label: '个人', value: 'personal' },
+            { label: '团队', value: 'team' },
           ],
         },
       ],
@@ -289,7 +289,7 @@ describe('preferences', () => {
     expect(preferenceManager.getPreferencesExtension()).toEqual(extension);
     expect(preferenceManager.getCustomPreferences()).toEqual({
       enableWorkbench: true,
-      tenantMode: 'single',
+      workspaceMode: 'personal',
     });
   });
 
@@ -397,12 +397,12 @@ describe('preferences', () => {
           },
           {
             component: 'select',
-            defaultValue: 'single',
-            key: 'tenantMode',
-            label: '租户模式',
+            defaultValue: 'personal',
+            key: 'workspaceMode',
+            label: '工作区模式',
             options: [
-              { label: '单租户', value: 'single' },
-              { label: '多租户', value: 'multi' },
+              { label: '个人', value: 'personal' },
+              { label: '团队', value: 'team' },
             ],
           },
         ],
@@ -415,7 +415,7 @@ describe('preferences', () => {
 
     preferenceManager.updateCustomPreferences({
       enableWorkbench: 'true' as unknown as boolean,
-      tenantMode: 'unknown',
+      workspaceMode: 'unknown',
       unknownField: 'value',
     } as any);
 

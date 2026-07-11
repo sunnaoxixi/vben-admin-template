@@ -195,7 +195,7 @@ export const overridesPreferences = defineOverridesPreferences({
 
 ### Extend project-level preferences
 
-In addition to overriding the built-in framework preferences, you can also add a set of business preferences for each application. After configuration, the preferences drawer will display an extra tab for the current app, and the data will be stored together with the app `namespace`. This is useful for project-specific fields such as tenant mode, business titles, or default page size.
+In addition to overriding the built-in framework preferences, you can also add a set of business preferences for each application. After configuration, the preferences drawer will display an extra tab for the current app, and the data will be stored together with the app `namespace`. This is useful for project-specific fields such as business titles or default page size.
 
 #### 1. Define the extension in `src/preferences.ts`
 
@@ -209,7 +209,6 @@ interface ProjectPreferencesExtension {
   defaultTableSize: number;
   enableFormFullscreen: boolean;
   reportTitle: string;
-  tenantMode: 'multi' | 'single';
 }
 
 export const overridesPreferences = defineOverridesPreferences({
@@ -229,22 +228,6 @@ export const preferencesExtension =
         key: 'enableFormFullscreen',
         label: 'preferences.antd.fields.enableFormFullscreen.label',
         tip: 'preferences.antd.fields.enableFormFullscreen.tip',
-      },
-      {
-        component: 'select',
-        defaultValue: 'single',
-        key: 'tenantMode',
-        label: 'preferences.antd.fields.tenantMode.label',
-        options: [
-          {
-            label: 'preferences.antd.fields.tenantMode.options.single.label',
-            value: 'single',
-          },
-          {
-            label: 'preferences.antd.fields.tenantMode.options.multi.label',
-            value: 'multi',
-          },
-        ],
       },
       {
         component: 'number',
@@ -301,7 +284,6 @@ interface ProjectPreferencesExtension {
   defaultTableSize: number;
   enableFormFullscreen: boolean;
   reportTitle: string;
-  tenantMode: 'multi' | 'single';
 }
 
 const projectPreferences = getCustomPreferences<ProjectPreferencesExtension>();
@@ -310,7 +292,6 @@ const { customPreferences, preferencesExtension } = usePreferences();
 
 updateCustomPreferences<ProjectPreferencesExtension>({
   defaultTableSize: 50,
-  tenantMode: 'multi',
 });
 ```
 
