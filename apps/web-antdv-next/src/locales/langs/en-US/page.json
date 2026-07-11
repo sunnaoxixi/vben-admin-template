@@ -7,11 +7,6 @@
     "forgetPassword": "Forget Password",
     "profile": "Profile"
   },
-  "dashboard": {
-    "title": "Dashboard",
-    "analytics": "Analytics",
-    "workspace": "Workspace"
-  },
   "action": {
     "action": "Action",
     "add": "Add",
@@ -26,14 +21,5 @@
     "reset": "Reset",
     "search": "Search",
     "more": "More"
-  },
-  "mp": {
-    "upload": {
-      "invalidFormat": "Invalid {0} format!",
-      "maxSize": "{0} size cannot exceed {1}M!",
-      "image": "Image",
-      "video": "Video",
-      "voice": "Voice"
-    }
   }
 }

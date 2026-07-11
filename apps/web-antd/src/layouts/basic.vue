@@ -10,7 +10,6 @@ import {
   AntdProfileOutlined,
   BookOpenText,
   CircleHelp,
-  IconifyIcon,
   SvgGithubIcon,
 } from '@vben/icons';
 import {
@@ -23,8 +22,6 @@ import {
 import { preferences, usePreferences } from '@vben/preferences';
 import { useAccessStore, useUserStore } from '@vben/stores';
 import { formatDateTime, openWindow } from '@vben/utils';
-
-import { Tooltip } from 'ant-design-vue';
 
 import {
   getUnreadNotifyMessageCount,
@@ -150,12 +147,6 @@ function handleNotificationOpen(open: boolean) {
   handleNotificationGetUnreadCount();
 }
 
-/** 打开 IM 聊天 */
-function handleOpenImHome() {
-  const { href } = router.resolve({ name: 'ImHome' });
-  window.open(href, '_blank');
-}
-
 // ========== 初始化 ==========
 onMounted(() => {
   // 首次加载未读数量
@@ -260,17 +251,6 @@ watch(
         @read="handleNotificationRead"
         @on-click="handleClick"
       />
-    </template>
-    <template #header-right-900>
-      <Tooltip title="IM 聊天">
-        <button
-          class="hover:bg-accent hover:text-accent-foreground mr-1 inline-flex size-8 items-center justify-center rounded-md transition-colors"
-          type="button"
-          @click="handleOpenImHome"
-        >
-          <IconifyIcon class="size-4" icon="lucide:message-circle" />
-        </button>
-      </Tooltip>
     </template>
     <template #extra>
       <AuthenticationLoginExpiredModal

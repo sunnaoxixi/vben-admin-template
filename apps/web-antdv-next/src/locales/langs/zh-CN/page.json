@@ -7,11 +7,6 @@
     "forgetPassword": "忘记密码",
     "profile": "个人中心"
   },
-  "dashboard": {
-    "title": "概览",
-    "analytics": "分析页",
-    "workspace": "工作台"
-  },
   "action": {
     "action": "操作",
     "add": "新增",
@@ -26,14 +21,5 @@
     "reset": "重置",
     "search": "搜索",
     "more": "更多"
-  },
-  "mp": {
-    "upload": {
-      "invalidFormat": "上传{0}格式不对!",
-      "maxSize": "上传{0}大小不能超过{1}M!",
-      "image": "图片",
-      "video": "视频",
-      "voice": "语音"
-    }
   }
 }
