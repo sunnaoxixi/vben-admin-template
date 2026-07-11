@@ -1,4 +1,8 @@
-import { initPreferences } from '@vben/preferences';
+import {
+  initPreferences,
+  preferences,
+  updatePreferences,
+} from '@vben/preferences';
 import { unmountGlobalLoading } from '@vben/utils';
 
 import { overridesPreferences, preferencesExtension } from './preferences';
@@ -19,6 +23,15 @@ async function initApplication() {
     namespace,
     overrides: overridesPreferences,
   });
+
+  // The home path is app configuration and must not be restored from stale preferences.
+  const configuredHomePath = overridesPreferences.app?.defaultHomePath;
+  if (
+    configuredHomePath &&
+    preferences.app.defaultHomePath !== configuredHomePath
+  ) {
+    updatePreferences({ app: { defaultHomePath: configuredHomePath } });
+  }
 
   // 启动应用并挂载
   // vue应用主要逻辑及视图
