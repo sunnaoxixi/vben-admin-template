@@ -44,6 +44,10 @@ pnpm check
 - `docs/`：VitePress 文档
 - `scripts/`：仓库维护脚本
 
+## 部署与 CI/CD
+
+`web-antd` 的生产镜像、GitHub Actions、服务器发布、验证和回滚流程见 [部署与 CI/CD 手册](./docs/deployment-and-cicd.md)。
+
 ## 开源协议
 
 [MIT](./LICENSE)
