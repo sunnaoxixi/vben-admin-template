@@ -1,0 +1,153 @@
+name: Web Antd CI/CD
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-antd-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CI: true
+  TZ: Asia/Shanghai
+
+jobs:
+  verify:
+    name: Typecheck and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 11.7.0
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24.16.0
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck web-antd
+        run: pnpm -F @vben/web-antd typecheck
+
+      - name: Build web-antd
+        run: pnpm build:antd
+
+  publish-and-deploy:
+    name: Publish image and deploy production
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: web-antd-production
+      cancel-in-progress: false
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Resolve image name
+        id: image
+        shell: bash
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Login to GHCR
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: printf '%s\n' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push image
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: scripts/deploy/Dockerfile
+          push: true
+          tags: |
+            ${{ steps.image.outputs.name }}:${{ github.sha }}
+            ${{ steps.image.outputs.name }}:main
+          platforms: linux/amd64
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=web-antd
+          cache-to: type=gha,mode=max,scope=web-antd
+
+      - name: Configure SSH
+        env:
+          PROD_HOST: ${{ vars.PROD_HOST }}
+          PROD_PORT: ${{ vars.PROD_PORT }}
+          PROD_USER: ${{ vars.PROD_USER }}
+          PROD_DEPLOY_SCRIPT: ${{ vars.PROD_DEPLOY_SCRIPT }}
+          PROD_SSH_PRIVATE_KEY: ${{ secrets.PROD_SSH_PRIVATE_KEY }}
+          PROD_SSH_KNOWN_HOSTS: ${{ secrets.PROD_SSH_KNOWN_HOSTS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${PROD_HOST:?Configure the PROD_HOST production variable}"
+          : "${PROD_PORT:?Configure the PROD_PORT production variable}"
+          : "${PROD_USER:?Configure the PROD_USER production variable}"
+          : "${PROD_DEPLOY_SCRIPT:?Configure the PROD_DEPLOY_SCRIPT production variable}"
+          : "${PROD_SSH_PRIVATE_KEY:?Configure the PROD_SSH_PRIVATE_KEY production secret}"
+          : "${PROD_SSH_KNOWN_HOSTS:?Configure the PROD_SSH_KNOWN_HOSTS production secret}"
+
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$PROD_SSH_PRIVATE_KEY" | tr -d '\r' > "$HOME/.ssh/id_ed25519"
+          printf '%s\n' "$PROD_SSH_KNOWN_HOSTS" | tr -d '\r' > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/id_ed25519" "$HOME/.ssh/known_hosts"
+
+          ssh \
+            -T \
+            -i "$HOME/.ssh/id_ed25519" \
+            -p "$PROD_PORT" \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            "$PROD_USER@$PROD_HOST" \
+            "test -x '$PROD_DEPLOY_SCRIPT'"
+
+      - name: Deploy frontend
+        env:
+          FULL_IMAGE_REF: ${{ steps.image.outputs.name }}@${{ steps.build.outputs.digest }}
+          GHCR_TOKEN: ${{ github.token }}
+          PROD_HOST: ${{ vars.PROD_HOST }}
+          PROD_PORT: ${{ vars.PROD_PORT }}
+          PROD_USER: ${{ vars.PROD_USER }}
+          PROD_DEPLOY_SCRIPT: ${{ vars.PROD_DEPLOY_SCRIPT }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$FULL_IMAGE_REF" =~ ^ghcr\.io/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$ ]]
+          remote_command="'$PROD_DEPLOY_SCRIPT' frontend '$FULL_IMAGE_REF' '$GITHUB_SHA' '$GITHUB_ACTOR'"
+          printf '%s\n' "$GHCR_TOKEN" | ssh \
+            -T \
+            -i "$HOME/.ssh/id_ed25519" \
+            -p "$PROD_PORT" \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            "$PROD_USER@$PROD_HOST" \
+            "$remote_command"

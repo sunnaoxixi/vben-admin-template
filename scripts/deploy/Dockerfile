@@ -20,19 +20,18 @@ RUN pnpm run build:antd
 
 RUN echo "Builder Success 🎉"
 
-FROM nginx:stable-alpine AS production
+FROM nginxinc/nginx-unprivileged:1.28-alpine AS production
 
-# 配置 nginx
-RUN echo "types { application/javascript js mjs; }" > /etc/nginx/conf.d/mjs.conf \
-    && rm -rf /etc/nginx/conf.d/default.conf
+COPY --chown=101:101 scripts/deploy/nginx.conf /etc/nginx/nginx.conf
+COPY --chown=101:101 --from=builder /app/apps/web-antd/dist/ /usr/share/nginx/html/
 
-# 复制 Ant Design 应用构建产物
-COPY --from=builder /app/apps/web-antd/dist /usr/share/nginx/html
-
-# 复制 nginx 配置
-COPY --from=builder /app/scripts/deploy/nginx.conf /etc/nginx/nginx.conf
+USER 101
 
 EXPOSE 8080
 
-# 启动 nginx
+HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=5 \
+    CMD wget -q -T 5 -O /dev/null http://127.0.0.1:8080/healthz || exit 1
+
+STOPSIGNAL SIGQUIT
+
 CMD ["nginx", "-g", "daemon off;"]
